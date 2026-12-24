@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#0d2b6b">
+<title>Canasta Navideña 2026</title>
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<div class="decorado" aria-hidden="true">
+  <svg id="luces" class="luces"></svg>
+  <svg class="rama rama-izq" viewBox="0 0 220 150"></svg>
+  <svg class="rama rama-der" viewBox="0 0 220 150"></svg>
+  <svg class="rama rama-abajo-izq" viewBox="0 0 220 150"></svg>
+  <svg class="rama rama-abajo-der" viewBox="0 0 220 150"></svg>
+  <i class="esfera oro" style="left:7%;--hilo:58px"></i>
+  <i class="esfera roja" style="left:15%;--hilo:106px"></i>
+  <i class="esfera plata" style="right:18%;--hilo:82px"></i>
+  <i class="esfera oro" style="right:8%;--hilo:40px"></i>
+  <canvas id="nieve"></canvas>
+</div>
+
+<main>
+  <header>
+    <img class="logo" src="assets/logo-blanco.svg" alt="Banco del Austro" width="364" height="72">
+    <p class="antetitulo">Canasta navideña 2026</p>
+  </header>
+
+  <h1 id="titulo" aria-live="polite">Tu canasta <em>te espera.</em></h1>
+
+  <div class="escenario">
+    <div class="caja3d" id="escena" aria-hidden="true">
+      <div class="sombra" id="sombra"></div>
+      <div class="caja" id="caja">
+        <div class="cara fuera frente"></div><div class="cara fuera atras"></div>
+        <div class="cara fuera izq"></div><div class="cara fuera der"></div>
+        <div class="cara fuera fondo"></div>
+        <div class="cara dentro frente"></div><div class="cara dentro atras"></div>
+        <div class="cara dentro izq"></div><div class="cara dentro der"></div>
+        <div class="cara dentro fondo"></div>
+        <div class="tapa" id="tapa">
+          <div class="cara lado frente"></div><div class="cara lado atras"></div>
+          <div class="cara lado izq"></div><div class="cara lado der"></div>
+          <div class="cara cima"></div><div class="cara cima bajo"></div>
+          <div class="lazo"><svg viewBox="0 0 160 100"><use href="#mono"/></svg></div>
+        </div>
+      </div>
+    </div>
+
+    <section class="pase" id="pase" aria-label="Tu código personal">
+      <div class="qr"><div id="qr"></div><span class="lector" id="lector"></span></div>
+      <p class="codigo" id="codigo"></p>
+      <button id="abrir" type="button">Abrir mi canasta</button>
+    </section>
+  </div>
+</main>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mono" viewBox="0 0 160 100">
+    <path d="M78 74 40 100 34 88 22 90 70 66ZM82 74l38 26 6-12 12 2-48-24Z" fill="#c98f1c"/>
+    <path d="M80 70C58 22 14 6 8 30S40 76 80 70Z" fill="#fdb515"/><path d="M80 70C62 40 32 26 28 38s22 32 52 32Z" fill="#a8730f"/>
+    <path d="M80 70c22-48 66-64 72-40S120 76 80 70Z" fill="#fdb515"/><path d="M80 70c18-30 48-44 52-32s-22 32-52 32Z" fill="#a8730f"/>
+    <rect x="68" y="56" width="24" height="24" rx="8" fill="#ffc94a"/>
+  </symbol>
+</svg>
+
+<div class="cine" id="cine" inert>
+  <div class="video"><div id="video"></div></div>
+  <button id="sonido" type="button" hidden>Activar el sonido</button>
+  <a id="respaldo" href="https://www.youtube.com/watch?v=dQw4w9WgXcQ" hidden>Ver tu regalo en YouTube</a>
+  <p class="broma">Feliz Navidad. Esto es una broma de Auditoría Interna: no hay canasta y no guardamos tus datos.</p>
+</div>
+
+<script src="assets/qrcode.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
