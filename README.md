@@ -1,7 +1,7 @@
 # Canasta Navideña – Auditoría Interna
 
 Broma navideña interna: cada persona recibe un código QR único, abre su canasta,
-le dan la vuelta, no hay nada… y suena un Short de YouTube (`VIDEO` en `app.js`).
+le dan la vuelta, está vacía… y de ella cae un Short de YouTube (`VIDEO` en `app.js`).
 
 - Sitio estático, sin compilación: `index.html`, `estilos.css`, `app.js`, `assets/`.
 - No pide ni envía datos. El código es aleatorio y solo se guarda en el navegador.

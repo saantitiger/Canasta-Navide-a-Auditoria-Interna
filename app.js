@@ -127,12 +127,41 @@ apiLista.then(() => {
 });
 function mostrarRespaldo() { $('cine').classList.add('sin-video'); $('respaldo').hidden = false; $('sonido').hidden = true; }
 
-async function revelar() {
-  $('cine').inert = false;
+/* El video cae de la canasta volteada, rebota y crece hasta su sitio,
+   mientras la canasta se aparta. Se mide antes y después del cambio de diseño. */
+function soltarVideo() {
+  const cine = $('cine'), escena = $('escena'), medio = r => [r.left + r.width / 2, r.top + r.height / 2];
+  const cara = $('caja').querySelector('.frente').getBoundingClientRect(), antes = escena.getBoundingClientRect();
+  const escala = antes.width / escena.offsetWidth;
+  cine.inert = false;
   document.body.classList.add('final');
-  $('cine').classList.add('visible');
-  titulo('Hallazgo: <em>este video.</em>');
+  cine.classList.add('visible');
+  titulo('¡Cayó <em>un video!</em>');
+  suena.caida();
   lanzarConfeti();
+  if (calma) return;
+
+  const [ax, ay] = medio(antes), [bx, by] = medio(escena.getBoundingClientRect());
+  const inicio = { transform: `translate(${ax - bx}px,${ay - by}px) scale(${escala})` };
+  escena.animate([inicio, { ...inicio, offset: .42, easing: 'ease-in-out' }, { transform: getComputedStyle(escena).transform }], { duration: 1300 });
+
+  const v = cine.getBoundingClientRect(), [vx, vy] = medio(v), [cx, cy] = medio(cara);
+  const e = Math.min(cara.width * .42 / v.width, cara.height * .8 / v.height);
+  const piso = Math.min(cara.bottom + v.height * e * .85, innerHeight - v.height * e * .5 - 12);
+  const p = (x, y, giro, s, offset, easing) => ({ transform: `translate(${x - vx}px,${y - vy}px) rotate(${giro}deg) scale(${s})`, offset, easing });
+  document.body.classList.add('cayendo');
+  cine.animate([
+    p(cx, cy, 0, e, 0, 'cubic-bezier(.5,0,.9,.6)'),
+    p(cx, piso, 14, e, .32, 'ease-out'),
+    p(cx + 12, piso - 46, -8, e, .46, 'ease-in'),
+    p(cx + 20, piso, 4, e, .6, 'cubic-bezier(.3,.9,.4,1.1)'),
+    p(vx, vy, 0, 1, 1)
+  ], { duration: 1300 });
+  setTimeout(() => document.body.classList.remove('cayendo'), 700);
+}
+
+async function revelar() {
+  soltarVideo();
   for (let i = 0; i < 25 && !reproductor && !fallo; i++) await espera(200);
   if (!reproductor || fallo) return mostrarRespaldo();
   reproductor.seekTo(0, true);
@@ -188,18 +217,16 @@ function ruido(en, dur, vol, desde, hasta, ataque) {
 }
 const campana = (f, en) => { nota(f, en, 1.1, .16); nota(f * 2.76, en, .4, .05); };
 const suena = {
-  lector() { [0, .42].forEach(t => nota(700, t, .38, .05, 'triangle', 1300)); nota(1760, .85, .16, .15, 'square'); },
-  temblor() { for (let i = 0; i < 5; i++) { ruido(i * .1, .09, .7, 420, 200); nota(110, i * .1, .09, .3, 'sine', 70); } },
+  lector() { [0, .33].forEach(t => nota(700, t, .3, .05, 'triangle', 1300)); nota(1760, .66, .16, .15, 'square'); },
+  temblor() { for (let i = 0; i < 4; i++) { ruido(i * .1, .09, .7, 420, 200); nota(110, i * .1, .09, .3, 'sine', 70); } },
   abrir() {
     nota(180, 0, .16, .6, 'sine', 700); ruido(0, .12, .6, 1800, 900);
     [523, 659, 784, 1047, 1319, 1568, 2093].forEach((f, i) => campana(f, .1 + i * .085));
   },
   vuelta() { ruido(0, .7, .6, 250, 1500, .35); },
-  decepcion() { // trombón triste
-    [[311, .2], [294, .2], [277, .2], [262, .7]].reduce((t, [f, d]) => {
-      nota(f, t, d, .16, 'sawtooth', d > .5 ? f * .9 : f); nota(f / 2, t, d, .16, 'triangle', d > .5 ? f * .45 : f / 2);
-      return t + d;
-    }, 0);
+  caida() {
+    nota(1100, 0, .42, .16, 'sine', 260);
+    [[.42, .8], [.78, .45]].forEach(([t, v]) => { nota(150, t, .2, v, 'sine', 45); ruido(t, .12, v, 500, 180); });
   }
 };
 
@@ -245,19 +272,19 @@ async function abrir() {
   $('bajada').textContent = 'Leyendo tu código…';
   if (reproductor) { reproductor.mute(); reproductor.playVideo(); }
 
-  await espera(250);
-  suena.lector();
-  await mover($('lector'), [{ top: '0%', opacity: 1 }, { top: '98%', opacity: 1 }, { top: '0%', opacity: 1 }], 900);
   await espera(200);
+  suena.lector();
+  await mover($('lector'), [{ top: '0%', opacity: 1 }, { top: '98%', opacity: 1 }, { top: '0%', opacity: 1 }], 700);
+  await espera(150);
   document.body.classList.add('abriendo');
   titulo('Abriendo <em>canasta…</em>');
   $('bajada').textContent = '';
   $('escena').scrollIntoView({ block: 'center', behavior: calma ? 'auto' : 'smooth' });
-  await espera(600);
+  await espera(500);
 
   // Tiembla
   suena.temblor();
-  await mover(caja, [pose(-20, 38, 0), pose(-20, 38, -4), pose(-20, 38, 4), pose(-20, 38, -5), pose(-20, 38, 5), pose(-20, 38, 0)], 500);
+  await mover(caja, [pose(-20, 38, 0), pose(-20, 38, -4), pose(-20, 38, 4), pose(-20, 38, -5), pose(-20, 38, 5), pose(-20, 38, 0)], 400);
   // Se abren las solapas
   suena.abrir();
   const abrirHoja = (sel, de, a) => caja.querySelectorAll(sel).forEach((el, i) =>
@@ -265,23 +292,20 @@ async function abrir() {
   abrirHoja('.techo .hoja', 58, -128);
   abrirHoja('.asa', -58, -8);
   abrirHoja('.punta .hoja', 3, -122);
-  await espera(750);
+  await espera(650);
   // Se asoma al interior
-  await mover(caja, [pose(-20, 38, 0), pose(-56, 24, 0, 10)], 600);
+  await mover(caja, [pose(-20, 38, 0), pose(-56, 24, 0, 10)], 500);
   titulo('¿Y <em>mi canasta?</em>');
-  await espera(500);
+  await espera(350);
   // Le dan la vuelta
   suena.vuelta();
   mover($('sombra'), [{ opacity: 1 }, { opacity: .35 }], 700);
-  await mover(caja, [pose(-56, 24, 0, 10), pose(-18, 30, 90, -40), pose(-14, 32, 180, -50)], 750);
+  await mover(caja, [pose(-56, 24, 0, 10), pose(-18, 30, 90, -40), pose(-14, 32, 180, -50)], 650);
   soltarPolvo();
-  // La sacuden
+  // Una sacudida y cae el video
   suena.temblor();
   const s = (z, dy) => pose(-14, 32, z, dy);
-  await mover(caja, [s(180, -50), s(172, -10), s(188, -60), s(172, -10), s(188, -60), s(174, -15), s(180, -50)], 800);
-  titulo('No hay <em>nada.</em>');
-  suena.decepcion();
-  await espera(1300);
+  await mover(caja, [s(180, -50), s(172, -10), s(188, -60), s(180, -10), s(180, -50)], 400);
   revelar();
 }
 

@@ -19,6 +19,8 @@ h1 em{color:var(--oro)}
 .escenario{display:grid;grid-template-columns:1fr 1fr;align-items:center;width:100%;margin-top:4px}
 .caja3d{position:relative;height:calc(var(--w)*1.85);perspective:1100px;min-width:0;transition:transform .8s cubic-bezier(.6,0,.2,1)}
 .final .pase{display:none}
+.final .caja3d{transition:none}
+.cayendo .caja3d{z-index:2} /* el video sale por detrás de la canasta */
 .abriendo:not(.final) .caja3d{transform:translateX(50%)}
 .lateral{display:grid;align-items:center;justify-items:center;min-width:0}
 .lateral>*{grid-area:1/1}
@@ -92,16 +94,17 @@ h1 em{color:var(--oro)}
 .confeti{position:fixed;left:50%;top:45%;width:9px;height:14px;pointer-events:none;z-index:3}
 
 /* Video dentro de la página */
-.cine{position:relative;width:min(100%,430px);opacity:0;transform:scale(.6) rotate(-4deg);pointer-events:none;transition:opacity .4s,transform .7s cubic-bezier(.2,1.3,.4,1)}
+.cine{position:relative;width:min(100%,430px);opacity:0;pointer-events:none}
 .cine:not(.visible){position:fixed;right:0;bottom:0}
-.cine.visible{opacity:1;transform:none;pointer-events:auto}
+.cine.visible{opacity:1;pointer-events:auto}
 .video{height:clamp(210px,48svh,460px);aspect-ratio:9/16;margin:auto;background:#000;border:5px solid var(--oro);border-radius:14px;overflow:hidden;box-shadow:0 18px 50px rgb(1 6 24/.6)}
 .sin-video .video{display:none}
 .video>*{display:block;width:100%;height:100%;border:0}
 .cine>button,.cine>a{margin-top:14px}
 .cine [hidden]{display:none}
 .broma{display:none;position:relative;max-width:640px}
-.final .broma{display:block}
+.final .broma{display:block;animation:aparece .5s 1.3s backwards}
+@keyframes aparece{from{opacity:0;transform:translateY(12px)}}
 .broma small{display:block;margin-top:4px;color:#b9c7e6;font-size:.8rem}
 .broma{margin-top:12px;padding:10px 14px;border-radius:10px;background:rgb(5 24 66/.88);font-size:.9rem;text-wrap:balance}
 
