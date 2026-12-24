@@ -1,5 +1,5 @@
 'use strict';
-const VIDEO = 'dQw4w9WgXcQ';
+const VIDEO = 'rUnaMsdVDDM';
 const $ = id => document.getElementById(id);
 const calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const espera = ms => new Promise(r => setTimeout(r, ms));
@@ -38,6 +38,21 @@ function dibujarQR(codigo) {
     <image href="assets/logo-azul.svg" x="${x0 + .8}" y="${y0 + .5}" width="${ancho - 1.6}" height="${alto - 1}"/></svg>`;
   $('codigo').textContent = codigo.slice(0, 4) + '-••••-••••';
 }
+
+/* ---------- Canastas de cartón con asas ---------- */
+function armarCanasta(el) {
+  const usa = id => `<svg><use href="#c-${id}"/></svg>`;
+  const lados = [['frente', 'larga'], ['atras', 'larga'], ['izq', 'corta'], ['der', 'corta']];
+  const techo = g => `<div class="solapa techo" style="--g:${g}deg"><div class="hoja">
+    <div class="papel"><img src="assets/logo-blanco.svg" alt=""></div><div class="carton"></div>
+    <div class="asa"><div class="papel">${usa('asa')}</div><div class="carton">${usa('asa')}</div></div></div></div>`;
+  const punta = g => `<div class="solapa punta" style="--g:${g}deg"><div class="hoja">
+    <div class="papel forma">${usa('punta')}</div><div class="carton forma">${usa('punta')}</div></div></div>`;
+  el.innerHTML = lados.map(([l, d]) => `<div class="cara fuera ${l}">${usa(d)}</div><div class="cara dentro ${l}"></div>`).join('')
+    + '<div class="cara fuera fondo"></div><div class="cara dentro fondo"></div>'
+    + techo(0) + techo(180) + punta(90) + punta(-90);
+}
+document.querySelectorAll('.caja').forEach(armarCanasta);
 
 /* ---------- Decorado ---------- */
 function decorar() {
@@ -103,7 +118,7 @@ const apiLista = new Promise(ok => {
 apiLista.then(() => {
   const p = new YT.Player('video', {
     videoId: VIDEO, width: '100%', height: '100%',
-    playerVars: { playsinline: 1, rel: 0, controls: 1 },
+    playerVars: { playsinline: 1, rel: 0, controls: 1, loop: 1, playlist: VIDEO },
     events: {
       onReady: () => { reproductor = p; if (document.body.dataset.abierta) { p.mute(); p.playVideo(); } },
       onError: () => { fallo = true; if ($('cine').classList.contains('visible')) mostrarRespaldo(); }
@@ -116,7 +131,7 @@ async function revelar() {
   $('cine').inert = false;
   document.body.classList.add('final');
   $('cine').classList.add('visible');
-  titulo('Toma, <em>una canción.</em>');
+  titulo('Hallazgo: <em>este video.</em>');
   lanzarConfeti();
   if (innerWidth <= 720) setTimeout(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: calma ? 'auto' : 'smooth' }), 750);
   for (let i = 0; i < 25 && !reproductor && !fallo; i++) await espera(200);
@@ -192,6 +207,7 @@ const suena = {
     o.start(t); v.start(t); o.stop(t + dur); v.stop(t + dur);
   },
   arana() { [880, 740, 622, 523, 440].forEach((f, i) => nota(f, i * .12, .18, .14, 'triangle')); },
+  pasitos(dur) { for (let t = 0; t < dur; t += .11) nota(900 + Math.random() * 500, t, .04, .07, 'triangle'); },
   decepcion() { // trombón triste
     [[311, .34], [294, .34], [277, .34], [262, 1.1]].reduce((t, [f, d]) => {
       nota(f, t, d, .16, 'sawtooth', d > 1 ? f * .9 : f); nota(f / 2, t, d, .16, 'triangle', d > 1 ? f * .45 : f / 2);
@@ -202,7 +218,7 @@ const suena = {
 
 /* ---------- Bichos y confeti ---------- */
 function volarMosca() {
-  const w = $('caja').querySelector('.cara').offsetWidth / 250, dur = 3600;
+  const w = $('caja').querySelector('.cara').offsetWidth / 1.12 / 250, dur = 3600;
   const ruta = [[0, 20, 0, .4], [-60, -70, -25, .8], [40, -150, 30, 1], [130, -90, 60, 1.1], [60, -20, -40, 1.2], [-110, -60, -60, 1.2], [-60, -170, 20, 1.1], [90, -190, 50, 1], [330, -330, 60, .9]];
   suena.zumbido(dur / 1000);
   return mover($('mosca'), ruta.map(([x, y, r, e], i) => ({
@@ -210,10 +226,19 @@ function volarMosca() {
   })), dur);
 }
 async function bajarArana() {
-  const a = $('arana'), largo = $('caja').querySelector('.cara').offsetWidth * .42 + 25;
+  const a = $('arana'), bicho = a.firstElementChild, w = $('caja').querySelector('.cara').offsetWidth / 1.12;
+  const largo = w * .4 + 20;
   suena.arana();
   a.classList.add('colgando');
   await mover(a, [{ height: '0px', opacity: 1 }, { height: `${largo * 1.15}px`, opacity: 1, offset: .7 }, { height: `${largo}px`, opacity: 1 }], 1200);
+  await espera(700);
+  // Se suelta, rodea la canasta y se queda bailando encima
+  a.classList.remove('colgando');
+  a.classList.add('suelta');
+  suena.pasitos(2.2);
+  const p = (x, y, r, e) => ({ transform: `translate(${x * w}px,${y * w - (y < -.5 ? largo : 0)}px) rotate(${r}deg) scale(${e})` });
+  await mover(bicho, [p(0, 0, 0, 1), p(.35, .06, -80, 1.15), p(.68, -.15, -30, 1.25), p(.7, -.75, 0, 1.3), p(.3, -1.12, 20, 1.3), p(0, -1.02, 0, 1.3)], 2200);
+  if (!calma) bicho.animate([{ translate: '0 0' }, { translate: '-6px -9px' }, { translate: '0 0' }, { translate: '6px -9px' }, { translate: '0 0' }], { duration: 900, iterations: Infinity });
 }
 function lanzarConfeti() {
   if (calma) return;
@@ -248,7 +273,7 @@ function soltarPolvo() {
 }
 
 async function abrir() {
-  const caja = $('caja'), tapa = $('tapa');
+  const caja = $('caja');
   iniciarAudio();
   document.body.dataset.abierta = '1';
   document.body.classList.add('leyendo');
@@ -261,24 +286,24 @@ async function abrir() {
   await mover($('lector'), [{ top: '0%', opacity: 1 }, { top: '98%', opacity: 1 }, { top: '0%', opacity: 1 }], 1500);
   await espera(500);
   document.body.classList.add('abriendo');
-  titulo('Abriendo <em>la caja…</em>');
+  titulo('Abriendo <em>canasta…</em>');
   $('bajada').textContent = '';
   $('escena').scrollIntoView({ block: 'center', behavior: calma ? 'auto' : 'smooth' });
   await espera(850);
 
   // Tiembla
   suena.temblor();
-  await mover(caja, [pose(-22, -32, 0), pose(-22, -32, -4), pose(-22, -32, 4), pose(-22, -32, -5), pose(-22, -32, 5), pose(-22, -32, 0)], 800);
-  // Salta la tapa
+  await mover(caja, [pose(-20, 38, 0), pose(-20, 38, -4), pose(-20, 38, 4), pose(-20, 38, -5), pose(-20, 38, 5), pose(-20, 38, 0)], 800);
+  // Se abren las solapas
   suena.abrir();
-  mover(tapa, [
-    { transform: 'translate3d(0,0,0)', opacity: 1 },
-    { transform: 'translate3d(20px,-150px,0) rotateZ(25deg)', opacity: 1, offset: .5 },
-    { transform: 'translate3d(260px,-330px,0) rotateZ(130deg)', opacity: 0 }
-  ], 1000, 'cubic-bezier(.2,.7,.4,1)');
-  await espera(650);
+  const abrirHoja = (sel, de, a) => caja.querySelectorAll(sel).forEach((el, i) =>
+    setTimeout(() => mover(el, [{ transform: `rotateX(${de}deg)` }, { transform: `rotateX(${a - 14}deg)`, offset: .7 }, { transform: `rotateX(${a}deg)` }], 700, 'ease-out'), calma ? 0 : i * 130));
+  abrirHoja('.techo .hoja', 58, -128);
+  abrirHoja('.asa', -58, -8);
+  abrirHoja('.punta .hoja', 3, -122);
+  await espera(1100);
   // Se asoma al interior
-  await mover(caja, [pose(-22, -32, 0), pose(-58, -20, 0, 10)], 900);
+  await mover(caja, [pose(-20, 38, 0), pose(-56, 24, 0, 10)], 900);
   titulo('¿Y <em>mi canasta?</em>');
   await espera(500);
   // Sale una mosca
@@ -286,11 +311,11 @@ async function abrir() {
   // Le dan la vuelta
   suena.vuelta();
   mover($('sombra'), [{ opacity: 1 }, { opacity: .35 }], 900);
-  await mover(caja, [pose(-58, -20, 0, 10), pose(-18, -28, 90, -40), pose(-14, -28, 180, -50)], 1100);
+  await mover(caja, [pose(-56, 24, 0, 10), pose(-18, 30, 90, -40), pose(-14, 32, 180, -50)], 1100);
   soltarPolvo();
   // La sacuden
   suena.temblor(); setTimeout(suena.temblor, 600);
-  const s = (z, dy) => pose(-14, -28, z, dy);
+  const s = (z, dy) => pose(-14, 32, z, dy);
   await mover(caja, [s(180, -50), s(172, -10), s(188, -60), s(172, -10), s(188, -60), s(174, -15), s(180, -50)], 1300);
   titulo('No hay <em>nada.</em>');
   suena.decepcion();
