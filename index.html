@@ -7,15 +7,28 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#0d2b6b">
 <title>Canasta Navideña 2026</title>
-<link rel="stylesheet" href="estilos.css">
+<link rel="stylesheet" href="estilos.css?v=2">
 </head>
 <body>
 <div class="decorado" aria-hidden="true">
   <svg id="luces" class="luces"></svg>
   <svg class="rama rama-izq" viewBox="0 0 220 150"></svg>
   <svg class="rama rama-der" viewBox="0 0 220 150"></svg>
-  <svg class="rama rama-abajo-izq" viewBox="0 0 220 150"></svg>
-  <svg class="rama rama-abajo-der" viewBox="0 0 220 150"></svg>
+  <svg class="ciudad" viewBox="0 0 1200 260" preserveAspectRatio="xMidYMax slice">
+    <path fill="#0a2358" d="M0 170Q160 90 330 150T640 120T930 140T1200 100V260H0Z"/>
+    <!-- Catedral de Cuenca -->
+    <g fill="#143a86">
+      <path d="M455 230V120h44v110zM701 230V120h44v110zM499 230v-86h202v86zM460 120v-10h34v10zM706 120v-10h34v10z"/>
+      <path d="M536 144V98q0-34 24-42 24 8 24 42v46zM616 144V98q0-34 24-42 24 8 24 42v46zM572 144V84q0-40 28-50 28 10 28 50v60z" fill="#2a5fb8"/>
+      <path d="M599 34V16h2v18zM595 21h10v2H595zM559 56V44h2v12zM639 56V44h2v12z" fill="#e5b550"/>
+      <path d="M585 230v-30a15 15 0 0 1 30 0v30zM527 230v-22a10 10 0 0 1 20 0v22zM653 230v-22a10 10 0 0 1 20 0v22z" fill="#ffd766"/>
+      <circle cx="600" cy="166" r="11" fill="#ffd766"/>
+      <path d="M470 145h14v20h-14zM716 145h14v20h-14z" fill="#ffd766" opacity=".7"/>
+    </g>
+    <g id="casas"></g>
+    <path fill="#2b57a8" d="M0 224Q200 196 420 222T820 218T1200 212V260H0Z"/>
+    <path fill="#dfe8fa" d="M0 246Q240 222 520 242T1200 234V260H0Z"/>
+  </svg>
   <i class="esfera oro" style="left:7%;--hilo:58px"></i>
   <i class="esfera roja" style="left:15%;--hilo:106px"></i>
   <i class="esfera plata" style="right:18%;--hilo:82px"></i>
@@ -30,12 +43,14 @@
   </header>
 
   <h1 id="titulo" aria-live="polite">Tu canasta <em>te espera.</em></h1>
+  <p class="bajada" id="bajada">Muestra tu código para abrirla.</p>
 
   <div class="escenario">
     <div class="caja3d" id="escena" aria-hidden="true">
       <div class="sombra" id="sombra"></div>
+      <div class="arana" id="arana"><svg viewBox="0 0 60 50"><g fill="none" stroke="#0a0f20" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><g class="patas"><path d="M24 24 12 14 5 24M23 27 9 23 3 35M24 30 12 32 8 45M26 32 18 40 18 49"/></g><g class="patas alt"><path d="M36 24 48 14 55 24M37 27 51 23 57 35M36 30 48 32 52 45M34 32 42 40 42 49"/></g></g><ellipse cx="30" cy="19" rx="11" ry="13" fill="#141b33"/><circle cx="30" cy="34" r="8" fill="#1f294a"/><circle cx="26.5" cy="35" r="3" fill="#fff"/><circle cx="33.5" cy="35" r="3" fill="#fff"/><circle cx="27" cy="36" r="1.4"/><circle cx="33" cy="36" r="1.4"/><path d="M30 6l3 6-3 5-3-5z" fill="#e4112b"/></svg></div>
       <div class="caja" id="caja">
-        <div class="cara fuera frente"></div><div class="cara fuera atras"></div>
+        <div class="cara fuera frente"><span class="etiqueta">Para ti</span></div><div class="cara fuera atras"></div>
         <div class="cara fuera izq"></div><div class="cara fuera der"></div>
         <div class="cara fuera fondo"></div>
         <div class="cara dentro frente"></div><div class="cara dentro atras"></div>
@@ -48,13 +63,25 @@
           <div class="lazo"><svg viewBox="0 0 160 100"><use href="#mono"/></svg></div>
         </div>
       </div>
+      <div class="caja mini uno"><div class="cara fuera frente"></div><div class="cara fuera izq"></div><div class="cara fuera der"></div><div class="cara fuera techo"></div></div>
+      <div class="caja mini dos"><div class="cara fuera frente"></div><div class="cara fuera izq"></div><div class="cara fuera der"></div><div class="cara fuera techo"></div></div>
+      <div class="mosca" id="mosca"><svg viewBox="0 0 44 36"><g class="alas" fill="#dce7ff" opacity=".85"><ellipse cx="13" cy="12" rx="11" ry="6" transform="rotate(25 13 12)"/><ellipse cx="31" cy="12" rx="11" ry="6" transform="rotate(-25 31 12)"/></g><ellipse cx="22" cy="22" rx="7" ry="10" fill="#10172c"/><path d="M16 21h12M16 26h12" stroke="#4b5a86" stroke-width="1.6"/><circle cx="22" cy="11" r="5.5" fill="#1c2544"/><circle cx="18.5" cy="9.5" r="3" fill="#e4112b"/><circle cx="25.5" cy="9.5" r="3" fill="#e4112b"/></svg></div>
     </div>
 
-    <section class="pase" id="pase" aria-label="Tu código personal">
-      <div class="qr"><div id="qr"></div><span class="lector" id="lector"></span></div>
-      <p class="codigo" id="codigo"></p>
-      <button id="abrir" type="button">Abrir mi canasta</button>
-    </section>
+    <div class="lateral">
+      <section class="pase" id="pase" aria-label="Tu código personal">
+        <div class="qr">
+          <div id="qr"></div><p class="codigo" id="codigo"></p><span class="lector" id="lector"></span>
+          <button id="abrir" type="button"><span>Mostrar mi código completo</span></button>
+        </div>
+      </section>
+      <section class="cine" id="cine" aria-label="Tu regalo" inert>
+        <div class="video"><div id="video"></div></div>
+        <button id="sonido" type="button" hidden>Activar el sonido</button>
+        <a id="respaldo" href="https://www.youtube.com/watch?v=dQw4w9WgXcQ" hidden>Ver tu regalo en YouTube</a>
+        <p class="broma">Feliz Navidad. Esto es una broma de Auditoría Interna: no hay canasta y no guardamos tus datos.</p>
+      </section>
+    </div>
   </div>
 </main>
 
@@ -67,14 +94,7 @@
   </symbol>
 </svg>
 
-<div class="cine" id="cine" inert>
-  <div class="video"><div id="video"></div></div>
-  <button id="sonido" type="button" hidden>Activar el sonido</button>
-  <a id="respaldo" href="https://www.youtube.com/watch?v=dQw4w9WgXcQ" hidden>Ver tu regalo en YouTube</a>
-  <p class="broma">Feliz Navidad. Esto es una broma de Auditoría Interna: no hay canasta y no guardamos tus datos.</p>
-</div>
-
 <script src="assets/qrcode.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

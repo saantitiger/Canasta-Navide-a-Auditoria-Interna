@@ -36,7 +36,7 @@ function dibujarQR(codigo) {
   $('qr').innerHTML = `<svg viewBox="0 0 ${n} ${n}" role="img" aria-label="Código QR ${codigo}">
     <path d="${d}" fill="#0b2f6b" shape-rendering="crispEdges"/>
     <image href="assets/logo-azul.svg" x="${x0 + .8}" y="${y0 + .5}" width="${ancho - 1.6}" height="${alto - 1}"/></svg>`;
-  $('codigo').textContent = codigo;
+  $('codigo').textContent = codigo.slice(0, 4) + '-••••-••••';
 }
 
 /* ---------- Decorado ---------- */
@@ -56,9 +56,16 @@ function decorar() {
     cable += `Q${x + 75} 46 ${x + 150} 4`;
     for (const t of [.2, .4, .6, .8]) {
       const y = 4 + 2 * t * (1 - t) * 42;
-      focos += `<g transform="translate(${x + 150 * t} ${y + 7})" fill="${colores[i % 4]}"><circle r="10" opacity=".25" style="animation-delay:${-(i++ * .7) % 3}s"/><ellipse rx="3.5" ry="5"/></g>`;
+      focos += `<g transform="translate(${x + 150 * t} ${y + 7})" fill="${colores[i % 4]}"><circle r="13" opacity=".1"/><circle r="8" opacity=".28" style="animation-delay:${-(i++ * .7) % 3}s"/><ellipse rx="3.5" ry="5"/></g>`;
     }
   }
+  let casas = '';
+  for (let i = 0; i < 22; i++) {
+    const x = i < 11 ? i * 41 : 750 + (i - 11) * 41, a = 38 + (i * 37) % 34, y = 236 - a;
+    casas += `<path fill="${i % 2 ? '#12357b' : '#0f2e6c'}" d="M${x} 240V${y}l20-15 20 15V240z"/><path fill="#dfe8fa" d="M${x - 2} ${y + 2}l22-17 22 17v-5l-22-17-22 17z"/>`;
+    if (i % 3) casas += `<path fill="#ffd766" opacity=".85" d="M${x + 9} ${y + 12}h7v9h-7zM${x + 24} ${y + 12}h7v9h-7z"/>`;
+  }
+  $('casas').innerHTML = casas;
   $('luces').innerHTML = `<path d="${cable}" fill="none" stroke="#4a4633" stroke-width="1.5"/>${focos}`;
 }
 
@@ -69,7 +76,6 @@ function nevar() {
   if (calma) return;
   const copos = Array.from({ length: 60 }, () => ({ x: Math.random(), y: Math.random(), r: .6 + Math.random() * 1.6, f: Math.random() * 6 }));
   (function cuadro(t) {
-    if ($('cine').classList.contains('visible')) return;
     c.clearRect(0, 0, lienzo.width, lienzo.height);
     c.fillStyle = 'rgb(255 255 255 / .55)';
     for (const p of copos) {
@@ -104,11 +110,15 @@ apiLista.then(() => {
     }
   });
 });
-function mostrarRespaldo() { $('respaldo').hidden = false; $('sonido').hidden = true; }
+function mostrarRespaldo() { $('cine').classList.add('sin-video'); $('respaldo').hidden = false; $('sonido').hidden = true; }
 
 async function revelar() {
   $('cine').inert = false;
+  document.body.classList.add('final');
   $('cine').classList.add('visible');
+  titulo('Toma, <em>una canción.</em>');
+  lanzarConfeti();
+  if (innerWidth <= 720) setTimeout(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: calma ? 'auto' : 'smooth' }), 750);
   for (let i = 0; i < 25 && !reproductor && !fallo; i++) await espera(200);
   if (!reproductor || fallo) return mostrarRespaldo();
   reproductor.seekTo(0, true);
@@ -125,6 +135,99 @@ $('sonido').onclick = () => {
   reproductor.unMute(); reproductor.setVolume(100); reproductor.playVideo();
   $('sonido').hidden = true;
 };
+
+/* ---------- Sonidos (sintetizados, sin archivos) ---------- */
+let audio = null, salida = null;
+function iniciarAudio() {
+  try {
+    audio = new (window.AudioContext || window.webkitAudioContext)();
+    audio.resume();
+    salida = audio.createDynamicsCompressor();
+    salida.connect(audio.destination);
+  } catch { audio = null; }
+}
+function volumen(t, dur, vol, ataque = .008) {
+  const g = audio.createGain();
+  g.gain.setValueAtTime(.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + ataque);
+  g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  g.connect(salida);
+  return g;
+}
+function nota(f, en, dur, vol = .2, tipo = 'sine', hasta = f) {
+  if (!audio) return;
+  const t = audio.currentTime + en, o = audio.createOscillator();
+  o.type = tipo;
+  o.frequency.setValueAtTime(f, t);
+  o.frequency.exponentialRampToValueAtTime(hasta, t + dur);
+  o.connect(volumen(t, dur, vol));
+  o.start(t); o.stop(t + dur);
+}
+function ruido(en, dur, vol, desde, hasta, ataque) {
+  if (!audio) return;
+  const t = audio.currentTime + en, b = audio.createBuffer(1, audio.sampleRate * dur, audio.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const s = audio.createBufferSource(), f = audio.createBiquadFilter();
+  s.buffer = b; f.type = 'bandpass'; f.Q.value = .9;
+  f.frequency.setValueAtTime(desde, t); f.frequency.exponentialRampToValueAtTime(hasta, t + dur);
+  s.connect(f); f.connect(volumen(t, dur, vol, ataque)); s.start(t);
+}
+const campana = (f, en) => { nota(f, en, 1.1, .16); nota(f * 2.76, en, .4, .05); };
+const suena = {
+  lector() { [0, .7].forEach(t => nota(700, t, .6, .05, 'triangle', 1300)); nota(1760, 1.42, .16, .15, 'square'); },
+  temblor() { for (let i = 0; i < 6; i++) { ruido(i * .13, .09, .7, 420, 200); nota(110, i * .13, .09, .3, 'sine', 70); } },
+  abrir() {
+    nota(180, 0, .16, .6, 'sine', 700); ruido(0, .12, .6, 1800, 900);
+    [523, 659, 784, 1047, 1319, 1568, 2093].forEach((f, i) => campana(f, .1 + i * .085));
+  },
+  vuelta() { ruido(0, 1, .6, 250, 1500, .5); },
+  zumbido(dur) {
+    if (!audio) return;
+    const t = audio.currentTime, o = audio.createOscillator(), v = audio.createOscillator(), vg = audio.createGain(), f = audio.createBiquadFilter(), g = audio.createGain();
+    o.type = 'sawtooth'; o.frequency.value = 205; v.frequency.value = 5; vg.gain.value = 22;
+    v.connect(vg); vg.connect(o.frequency);
+    f.type = 'lowpass'; f.frequency.value = 1500;
+    g.gain.setValueCurveAtTime([0, .16, .06, .2, .07, .18, .09, 0], t, dur);
+    o.connect(f); f.connect(g); g.connect(salida);
+    o.start(t); v.start(t); o.stop(t + dur); v.stop(t + dur);
+  },
+  arana() { [880, 740, 622, 523, 440].forEach((f, i) => nota(f, i * .12, .18, .14, 'triangle')); },
+  decepcion() { // trombón triste
+    [[311, .34], [294, .34], [277, .34], [262, 1.1]].reduce((t, [f, d]) => {
+      nota(f, t, d, .16, 'sawtooth', d > 1 ? f * .9 : f); nota(f / 2, t, d, .16, 'triangle', d > 1 ? f * .45 : f / 2);
+      return t + d;
+    }, 0);
+  }
+};
+
+/* ---------- Bichos y confeti ---------- */
+function volarMosca() {
+  const w = $('caja').querySelector('.cara').offsetWidth / 250, dur = 3600;
+  const ruta = [[0, 20, 0, .4], [-60, -70, -25, .8], [40, -150, 30, 1], [130, -90, 60, 1.1], [60, -20, -40, 1.2], [-110, -60, -60, 1.2], [-60, -170, 20, 1.1], [90, -190, 50, 1], [330, -330, 60, .9]];
+  suena.zumbido(dur / 1000);
+  return mover($('mosca'), ruta.map(([x, y, r, e], i) => ({
+    transform: `translate(${x * w}px,${y * w}px) rotate(${r}deg) scale(${e})`, opacity: i === ruta.length - 1 ? 0 : 1
+  })), dur);
+}
+async function bajarArana() {
+  const a = $('arana'), largo = $('caja').querySelector('.cara').offsetWidth * .42 + 25;
+  suena.arana();
+  a.classList.add('colgando');
+  await mover(a, [{ height: '0px', opacity: 1 }, { height: `${largo * 1.15}px`, opacity: 1, offset: .7 }, { height: `${largo}px`, opacity: 1 }], 1200);
+}
+function lanzarConfeti() {
+  if (calma) return;
+  const colores = ['#fdb515', '#e4112b', '#fff', '#2a5fb8', '#1f9a72'];
+  for (let i = 0; i < 70; i++) {
+    const p = document.createElement('i');
+    p.className = 'confeti';
+    p.style.background = colores[i % 5];
+    document.body.append(p);
+    const x = (Math.random() - .5) * Math.min(innerWidth, 1200), y = -100 - Math.random() * innerHeight * .35, g = Math.random() * 900;
+    p.animate([{ transform: 'translate(0,0)', opacity: 1, easing: 'ease-out' }, { transform: `translate(${x * .8}px,${y}px) rotate(${g}deg)`, opacity: 1, offset: .3, easing: 'ease-in' }, { transform: `translate(${x}px,${innerHeight * .55}px) rotate(${g * 2}deg)`, opacity: 0 }],
+      { duration: 2200 + Math.random() * 1400 }).finished.then(() => p.remove());
+  }
+}
 
 /* ---------- Animación de la caja ---------- */
 const mover = (el, cuadros, duration, easing = 'ease-in-out') =>
@@ -145,21 +248,29 @@ function soltarPolvo() {
 }
 
 async function abrir() {
-  const boton = $('abrir'), caja = $('caja'), tapa = $('tapa');
-  boton.disabled = true;
-  boton.textContent = 'Leyendo tu código…';
+  const caja = $('caja'), tapa = $('tapa');
+  iniciarAudio();
   document.body.dataset.abierta = '1';
+  document.body.classList.add('leyendo');
+  $('codigo').textContent = codigo;
+  $('bajada').textContent = 'Leyendo tu código…';
   if (reproductor) { reproductor.mute(); reproductor.playVideo(); }
 
+  await espera(500);
+  suena.lector();
   await mover($('lector'), [{ top: '0%', opacity: 1 }, { top: '98%', opacity: 1 }, { top: '0%', opacity: 1 }], 1500);
+  await espera(500);
   document.body.classList.add('abriendo');
-  titulo('Abriendo <em>tu canasta…</em>');
+  titulo('Abriendo <em>la caja…</em>');
+  $('bajada').textContent = '';
   $('escena').scrollIntoView({ block: 'center', behavior: calma ? 'auto' : 'smooth' });
   await espera(850);
 
   // Tiembla
+  suena.temblor();
   await mover(caja, [pose(-22, -32, 0), pose(-22, -32, -4), pose(-22, -32, 4), pose(-22, -32, -5), pose(-22, -32, 5), pose(-22, -32, 0)], 800);
   // Salta la tapa
+  suena.abrir();
   mover(tapa, [
     { transform: 'translate3d(0,0,0)', opacity: 1 },
     { transform: 'translate3d(20px,-150px,0) rotateZ(25deg)', opacity: 1, offset: .5 },
@@ -169,19 +280,29 @@ async function abrir() {
   // Se asoma al interior
   await mover(caja, [pose(-22, -32, 0), pose(-58, -20, 0, 10)], 900);
   titulo('¿Y <em>mi canasta?</em>');
-  await espera(1100);
+  await espera(500);
+  // Sale una mosca
+  await volarMosca();
   // Le dan la vuelta
+  suena.vuelta();
   mover($('sombra'), [{ opacity: 1 }, { opacity: .35 }], 900);
   await mover(caja, [pose(-58, -20, 0, 10), pose(-18, -28, 90, -40), pose(-14, -28, 180, -50)], 1100);
   soltarPolvo();
   // La sacuden
+  suena.temblor(); setTimeout(suena.temblor, 600);
   const s = (z, dy) => pose(-14, -28, z, dy);
   await mover(caja, [s(180, -50), s(172, -10), s(188, -60), s(172, -10), s(188, -60), s(174, -15), s(180, -50)], 1300);
   titulo('No hay <em>nada.</em>');
-  await espera(1700);
+  suena.decepcion();
+  await espera(2300);
+  // Bueno, sí: una araña
+  titulo('Bueno, <em>una araña.</em>');
+  await bajarArana();
+  await espera(1000);
   revelar();
 }
 
 nevar();
-dibujarQR(codigoPersonal());
+const codigo = codigoPersonal();
+dibujarQR(codigo);
 $('abrir').addEventListener('click', abrir, { once: true });

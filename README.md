@@ -1,7 +1,7 @@
 # Canasta Navideña – Auditoría Interna
 
 Broma navideña interna: cada persona recibe un código QR único, abre su caja,
-le dan la vuelta, no hay nada… y suena *Never Gonna Give You Up*.
+sale una mosca, le dan la vuelta, baja una araña… y suena *Never Gonna Give You Up*.
 
 - Sitio estático, sin compilación: `index.html`, `estilos.css`, `app.js`, `assets/`.
 - No pide ni envía datos. El código es aleatorio y solo se guarda en el navegador.
