@@ -133,7 +133,6 @@ async function revelar() {
   $('cine').classList.add('visible');
   titulo('Hallazgo: <em>este video.</em>');
   lanzarConfeti();
-  if (innerWidth <= 720) setTimeout(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: calma ? 'auto' : 'smooth' }), 750);
   for (let i = 0; i < 25 && !reproductor && !fallo; i++) await espera(200);
   if (!reproductor || fallo) return mostrarRespaldo();
   reproductor.seekTo(0, true);
