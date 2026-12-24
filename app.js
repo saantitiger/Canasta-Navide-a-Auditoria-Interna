@@ -189,57 +189,22 @@ function ruido(en, dur, vol, desde, hasta, ataque) {
 }
 const campana = (f, en) => { nota(f, en, 1.1, .16); nota(f * 2.76, en, .4, .05); };
 const suena = {
-  lector() { [0, .7].forEach(t => nota(700, t, .6, .05, 'triangle', 1300)); nota(1760, 1.42, .16, .15, 'square'); },
-  temblor() { for (let i = 0; i < 6; i++) { ruido(i * .13, .09, .7, 420, 200); nota(110, i * .13, .09, .3, 'sine', 70); } },
+  lector() { [0, .42].forEach(t => nota(700, t, .38, .05, 'triangle', 1300)); nota(1760, .85, .16, .15, 'square'); },
+  temblor() { for (let i = 0; i < 5; i++) { ruido(i * .1, .09, .7, 420, 200); nota(110, i * .1, .09, .3, 'sine', 70); } },
   abrir() {
     nota(180, 0, .16, .6, 'sine', 700); ruido(0, .12, .6, 1800, 900);
     [523, 659, 784, 1047, 1319, 1568, 2093].forEach((f, i) => campana(f, .1 + i * .085));
   },
-  vuelta() { ruido(0, 1, .6, 250, 1500, .5); },
-  zumbido(dur) {
-    if (!audio) return;
-    const t = audio.currentTime, o = audio.createOscillator(), v = audio.createOscillator(), vg = audio.createGain(), f = audio.createBiquadFilter(), g = audio.createGain();
-    o.type = 'sawtooth'; o.frequency.value = 205; v.frequency.value = 5; vg.gain.value = 22;
-    v.connect(vg); vg.connect(o.frequency);
-    f.type = 'lowpass'; f.frequency.value = 1500;
-    g.gain.setValueCurveAtTime([0, .16, .06, .2, .07, .18, .09, 0], t, dur);
-    o.connect(f); f.connect(g); g.connect(salida);
-    o.start(t); v.start(t); o.stop(t + dur); v.stop(t + dur);
-  },
-  arana() { [880, 740, 622, 523, 440].forEach((f, i) => nota(f, i * .12, .18, .14, 'triangle')); },
-  pasitos(dur) { for (let t = 0; t < dur; t += .11) nota(900 + Math.random() * 500, t, .04, .07, 'triangle'); },
+  vuelta() { ruido(0, .7, .6, 250, 1500, .35); },
   decepcion() { // trombón triste
-    [[311, .34], [294, .34], [277, .34], [262, 1.1]].reduce((t, [f, d]) => {
-      nota(f, t, d, .16, 'sawtooth', d > 1 ? f * .9 : f); nota(f / 2, t, d, .16, 'triangle', d > 1 ? f * .45 : f / 2);
+    [[311, .2], [294, .2], [277, .2], [262, .7]].reduce((t, [f, d]) => {
+      nota(f, t, d, .16, 'sawtooth', d > .5 ? f * .9 : f); nota(f / 2, t, d, .16, 'triangle', d > .5 ? f * .45 : f / 2);
       return t + d;
     }, 0);
   }
 };
 
-/* ---------- Bichos y confeti ---------- */
-function volarMosca() {
-  const w = $('caja').querySelector('.cara').offsetWidth / 1.12 / 250, dur = 3600;
-  const ruta = [[0, 20, 0, .4], [-60, -70, -25, .8], [40, -150, 30, 1], [130, -90, 60, 1.1], [60, -20, -40, 1.2], [-110, -60, -60, 1.2], [-60, -170, 20, 1.1], [90, -190, 50, 1], [330, -330, 60, .9]];
-  suena.zumbido(dur / 1000);
-  return mover($('mosca'), ruta.map(([x, y, r, e], i) => ({
-    transform: `translate(${x * w}px,${y * w}px) rotate(${r}deg) scale(${e})`, opacity: i === ruta.length - 1 ? 0 : 1
-  })), dur);
-}
-async function bajarArana() {
-  const a = $('arana'), bicho = a.firstElementChild, w = $('caja').querySelector('.cara').offsetWidth / 1.12;
-  const largo = w * .4 + 20;
-  suena.arana();
-  a.classList.add('colgando');
-  await mover(a, [{ height: '0px', opacity: 1 }, { height: `${largo * 1.15}px`, opacity: 1, offset: .7 }, { height: `${largo}px`, opacity: 1 }], 1200);
-  await espera(700);
-  // Se suelta, rodea la canasta y se queda bailando encima
-  a.classList.remove('colgando');
-  a.classList.add('suelta');
-  suena.pasitos(2.2);
-  const p = (x, y, r, e) => ({ transform: `translate(${x * w}px,${y * w - (y < -.5 ? largo : 0)}px) rotate(${r}deg) scale(${e})` });
-  await mover(bicho, [p(0, 0, 0, 1), p(.35, .06, -80, 1.15), p(.68, -.15, -30, 1.25), p(.7, -.75, 0, 1.3), p(.3, -1.12, 20, 1.3), p(0, -1.02, 0, 1.3)], 2200);
-  if (!calma) bicho.animate([{ translate: '0 0' }, { translate: '-6px -9px' }, { translate: '0 0' }, { translate: '6px -9px' }, { translate: '0 0' }], { duration: 900, iterations: Infinity });
-}
+/* ---------- Confeti ---------- */
 function lanzarConfeti() {
   if (calma) return;
   const colores = ['#fdb515', '#e4112b', '#fff', '#2a5fb8', '#1f9a72'];
@@ -281,19 +246,19 @@ async function abrir() {
   $('bajada').textContent = 'Leyendo tu código…';
   if (reproductor) { reproductor.mute(); reproductor.playVideo(); }
 
-  await espera(500);
+  await espera(250);
   suena.lector();
-  await mover($('lector'), [{ top: '0%', opacity: 1 }, { top: '98%', opacity: 1 }, { top: '0%', opacity: 1 }], 1500);
-  await espera(500);
+  await mover($('lector'), [{ top: '0%', opacity: 1 }, { top: '98%', opacity: 1 }, { top: '0%', opacity: 1 }], 900);
+  await espera(200);
   document.body.classList.add('abriendo');
   titulo('Abriendo <em>canasta…</em>');
   $('bajada').textContent = '';
   $('escena').scrollIntoView({ block: 'center', behavior: calma ? 'auto' : 'smooth' });
-  await espera(850);
+  await espera(600);
 
   // Tiembla
   suena.temblor();
-  await mover(caja, [pose(-20, 38, 0), pose(-20, 38, -4), pose(-20, 38, 4), pose(-20, 38, -5), pose(-20, 38, 5), pose(-20, 38, 0)], 800);
+  await mover(caja, [pose(-20, 38, 0), pose(-20, 38, -4), pose(-20, 38, 4), pose(-20, 38, -5), pose(-20, 38, 5), pose(-20, 38, 0)], 500);
   // Se abren las solapas
   suena.abrir();
   const abrirHoja = (sel, de, a) => caja.querySelectorAll(sel).forEach((el, i) =>
@@ -301,29 +266,23 @@ async function abrir() {
   abrirHoja('.techo .hoja', 58, -128);
   abrirHoja('.asa', -58, -8);
   abrirHoja('.punta .hoja', 3, -122);
-  await espera(1100);
+  await espera(750);
   // Se asoma al interior
-  await mover(caja, [pose(-20, 38, 0), pose(-56, 24, 0, 10)], 900);
+  await mover(caja, [pose(-20, 38, 0), pose(-56, 24, 0, 10)], 600);
   titulo('¿Y <em>mi canasta?</em>');
   await espera(500);
-  // Sale una mosca
-  await volarMosca();
   // Le dan la vuelta
   suena.vuelta();
-  mover($('sombra'), [{ opacity: 1 }, { opacity: .35 }], 900);
-  await mover(caja, [pose(-56, 24, 0, 10), pose(-18, 30, 90, -40), pose(-14, 32, 180, -50)], 1100);
+  mover($('sombra'), [{ opacity: 1 }, { opacity: .35 }], 700);
+  await mover(caja, [pose(-56, 24, 0, 10), pose(-18, 30, 90, -40), pose(-14, 32, 180, -50)], 750);
   soltarPolvo();
   // La sacuden
-  suena.temblor(); setTimeout(suena.temblor, 600);
+  suena.temblor();
   const s = (z, dy) => pose(-14, 32, z, dy);
-  await mover(caja, [s(180, -50), s(172, -10), s(188, -60), s(172, -10), s(188, -60), s(174, -15), s(180, -50)], 1300);
+  await mover(caja, [s(180, -50), s(172, -10), s(188, -60), s(172, -10), s(188, -60), s(174, -15), s(180, -50)], 800);
   titulo('No hay <em>nada.</em>');
   suena.decepcion();
-  await espera(2300);
-  // Bueno, sí: una araña
-  titulo('Bueno, <em>una araña.</em>');
-  await bajarArana();
-  await espera(1000);
+  await espera(1300);
   revelar();
 }
 

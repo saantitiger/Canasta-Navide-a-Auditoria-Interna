@@ -89,20 +89,6 @@ h1 em{color:var(--oro)}
 .oro{--c:#c8982f}.roja{--c:#b0182e}.plata{--c:#cfd6e8}
 @keyframes vaiven{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
 
-/* Bichos */
-.mosca{position:absolute;left:50%;top:58%;width:52px;margin:-21px 0 0 -26px;opacity:0;z-index:2}
-.mosca svg,.arana svg{display:block;width:100%;overflow:visible}
-.alas{transform-origin:22px 16px;animation:aleteo .07s linear infinite alternate}
-@keyframes aleteo{to{transform:scaleY(.35)}}
-.arana{position:absolute;left:50%;top:calc(62% + var(--w)*.3);width:2px;height:0;opacity:0;transform-origin:top;z-index:3}
-.arana::before{content:"";position:absolute;inset:0;background:#c4d1ee;transition:opacity .3s}
-.arana.suelta::before{opacity:0}
-.arana.colgando{animation:vaiven 2.4s ease-in-out infinite alternate}
-.arana svg{position:absolute;top:100%;left:-33px;width:68px;margin-top:-8px}
-.arana path[stroke],.patas{stroke:#c4d1ee}
-.patas{transform-origin:30px 28px;animation:patas .5s ease-in-out infinite alternate}
-.alt{animation-direction:alternate-reverse}
-@keyframes patas{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
 .confeti{position:fixed;left:50%;top:45%;width:9px;height:14px;pointer-events:none;z-index:3}
 
 /* Video dentro de la página */
@@ -136,7 +122,7 @@ h1 em{color:var(--oro)}
   .final .video{width:200px;height:356px}
   .cine>button,.cine>a{padding:12px 14px;font-size:.92rem}
 }
-@media (prefers-reduced-motion:reduce){.esfera,.luces circle,#caja,#abrir span,.alas,.patas,.arana.colgando{animation:none}}
+@media (prefers-reduced-motion:reduce){.esfera,.luces circle,#caja,#abrir span{animation:none}}
 @media (min-width:1000px){
   .final .cine{justify-self:start;width:auto;margin-left:16px}
   .final .broma{position:absolute;right:24px;bottom:calc(48px + 14svh);width:220px;font-size:1rem;text-align:left}
