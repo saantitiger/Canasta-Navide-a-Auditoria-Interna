@@ -1,7 +1,7 @@
 'use strict';
 /* Dirección del proyecto de Supabase: https://xxxxxxxx.supabase.co
    Mientras esté vacía, la página funciona en modo de prueba y no cuenta votos. */
-const SUPABASE_URL = '';
+const SUPABASE_URL = 'https://pczabojdtnzhbcbnxmsz.supabase.co';
 /* Clave pública (publishable). Nunca pongas aquí la clave "secret". */
 const SUPABASE_CLAVE = 'sb_publishable_i9nmAtyaU8Et1JSiWtHkwQ_S7YwsDoK';
 

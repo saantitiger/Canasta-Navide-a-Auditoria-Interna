@@ -42,6 +42,9 @@ async function guardar() {
   return pedir('votar', { p_id: miId, p_votos: votos });
 }
 
+// 404: el proyecto responde, pero aún no se ha ejecutado supabase/crear.sql
+const motivo = (error, texto) => error.message === '404' ? 'La votación todavía no abre. Vuelve en un rato.' : texto;
+
 /* ---------- Sonido y confeti ---------- */
 let audio;
 function nota(f, en = 0, dur = .18, vol = .14, tipo = 'triangle') {
@@ -185,7 +188,7 @@ async function verGanadores(boton, estado) {
     else if (resultados) { estado.textContent = ''; pasoG = 0; pintarGanador(); }
     else estado.textContent = prueba ? 'Vota primero para probar esta parte.'
       : `Los sobres siguen cerrados. Ya ${d.votantes === 1 ? 'votó 1 persona' : `votaron ${d.votantes} personas`}.`;
-  } catch { estado.textContent = 'No pudimos cargar los votos. Revisa tu conexión e intenta otra vez.'; }
+  } catch (error) { estado.textContent = motivo(error, 'No pudimos cargar los votos. Revisa tu conexión e intenta otra vez.'); }
   boton.disabled = false;
 }
 
@@ -248,7 +251,7 @@ async function empezar() {
       paso = Math.max(0, NOMINACIONES.findIndex(n => !votos[n.id]));
       NOMINACIONES.every(n => votos[n.id]) ? pintarResumen() : pintarVoto();
     } else $('estado').textContent = 'Todavía no hay nominados. Vuelve en un rato.';
-  } catch { $('estado').textContent = 'No pudimos cargar a los nominados. Revisa tu conexión e intenta otra vez.'; }
+  } catch (error) { $('estado').textContent = motivo(error, 'No pudimos cargar a los nominados. Revisa tu conexión e intenta otra vez.'); }
   b.disabled = false;
 }
 $('empezar').onclick = empezar;
