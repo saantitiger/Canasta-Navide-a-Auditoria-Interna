@@ -2,7 +2,7 @@
 const $ = id => document.getElementById(id);
 const calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const espera = ms => new Promise(r => setTimeout(r, ms));
-const prueba = !URL_VOTOS;
+const prueba = !SUPABASE_URL;
 const total = NOMINACIONES.length;
 
 /* ---------- Memoria del teléfono ---------- */
@@ -20,24 +20,26 @@ let personas = [], paso = 0, pasoG = 0, resultados = null, editando = false;
 const abiertos = new Set();
 
 /* ---------- Datos ---------- */
-async function pedir(opciones) {
+async function pedir(funcion, datos = {}) {
   const corte = new AbortController(), reloj = setTimeout(() => corte.abort(), 25000);
   try {
-    const r = await fetch(URL_VOTOS, { ...opciones, signal: corte.signal });
+    const r = await fetch(`${SUPABASE_URL.replace(/\/+$/, '')}/rest/v1/rpc/${funcion}`, {
+      method: 'POST', signal: corte.signal, body: JSON.stringify(datos),
+      headers: { apikey: SUPABASE_CLAVE, 'Content-Type': 'application/json' }
+    });
     if (!r.ok) throw new Error(r.status);
     return await r.json();
   } finally { clearTimeout(reloj); }
 }
 async function cargar() {
-  if (!prueba) return pedir();
+  if (!prueba) return pedir('estado');
   const enviados = memoria.leer('premios-prueba', null), r = {};
   for (const n of NOMINACIONES) r[n.id] = enviados?.[n.id] ? { [enviados[n.id]]: 1 } : {};
-  return { personas: PERSONAS_PRUEBA, votantes: enviados ? 1 : 0, resultados: enviados ? r : null };
+  return { personas: PERSONAS_PRUEBA, modo: enviados ? 'sobres' : 'ocultos', votantes: enviados ? 1 : 0, resultados: enviados ? r : null };
 }
 async function guardar() {
   if (prueba) { memoria.poner('premios-prueba', votos); return { ok: true }; }
-  // Cuerpo de texto simple: Google Apps Script no admite la verificación previa de CORS.
-  return pedir({ method: 'POST', body: JSON.stringify({ id: miId, votos }) });
+  return pedir('votar', { p_id: miId, p_votos: votos });
 }
 
 /* ---------- Sonido y confeti ---------- */
@@ -179,19 +181,67 @@ async function verGanadores(boton, estado) {
   try {
     const d = await cargar();
     resultados = d.resultados;
-    if (resultados) { estado.textContent = ''; pasoG = 0; pintarGanador(); }
+    if (d.modo === 'en_vivo') { estado.textContent = ''; abrirVivo(d); }
+    else if (resultados) { estado.textContent = ''; pasoG = 0; pintarGanador(); }
     else estado.textContent = prueba ? 'Vota primero para probar esta parte.'
       : `Los sobres siguen cerrados. Ya ${d.votantes === 1 ? 'votó 1 persona' : `votaron ${d.votantes} personas`}.`;
   } catch { estado.textContent = 'No pudimos cargar los votos. Revisa tu conexión e intenta otra vez.'; }
   boton.disabled = false;
 }
 
+/* ---------- Tablero en vivo ---------- */
+let relojVivo;
+function armarTablero() {
+  $('tablero').innerHTML = NOMINACIONES.map(n => `<li>${trofeo(n.id)}<div><h3>${n.premio}</h3><ol></ol></div></li>`).join('');
+}
+function pintarVivo(d) {
+  $('vivo-cuenta').textContent = d.votantes === 1 ? 'Ya votó 1 persona' : `Ya votaron ${d.votantes} personas`;
+  $('tablero').querySelectorAll('ol').forEach((ol, i) => {
+    const orden = Object.entries(d.resultados[NOMINACIONES[i].id] || {}).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 2);
+    while (ol.children.length > Math.max(1, orden.length)) ol.lastChild.remove();
+    while (ol.children.length < Math.max(1, orden.length)) {
+      const li = document.createElement('li');
+      li.style.setProperty('--p', '0%');
+      li.append(document.createElement('span'), document.createElement('span'));
+      ol.append(li); void li.offsetWidth;
+    }
+    [...ol.children].forEach((li, k) => {
+      const [nombre, v] = orden[k] || ['Sin votos todavía', 0];
+      li.children[0].textContent = nombre; li.children[1].textContent = v || '';
+      li.style.setProperty('--p', `${v ? v / orden[0][1] * 100 : 0}%`);
+    });
+  });
+}
+function abrirVivo(d) {
+  armarTablero(); mostrar('vivo'); pintarVivo(d);
+  clearInterval(relojVivo);
+  relojVivo = setInterval(async () => {
+    if ($('vivo').hidden) return clearInterval(relojVivo);
+    if (document.hidden) return;
+    try {
+      const n = await cargar();
+      if ($('vivo').hidden) return;
+      $('vivo-aviso').textContent = '';
+      if (n.modo === 'en_vivo') return pintarVivo(n);
+      clearInterval(relojVivo); // cambió el modo: se abren los sobres o se ocultan
+      if (n.modo === 'sobres') { resultados = n.resultados; pasoG = 0; pintarGanador(); } else mostrar('portada');
+    } catch { $('vivo-aviso').textContent = 'Reconectando…'; }
+  }, 4000);
+}
+$('atras-v').onclick = () => mostrar('portada');
+
 /* ---------- Botones ---------- */
 async function empezar() {
   const b = $('empezar');
   b.disabled = true; $('estado').textContent = 'Preparando la alfombra roja…';
   try {
-    personas = (await cargar()).personas;
+    const d = await cargar();
+    personas = d.personas;
+    if (!prueba && d.modo === 'sobres') {
+      $('estado').textContent = 'La votación ya cerró. Mira a los ganadores.';
+      b.disabled = false;
+      return;
+    }
     for (const k of Object.keys(votos)) if (!personas.includes(votos[k])) delete votos[k];
     if (personas.length) {
       $('estado').textContent = ''; editando = false;
@@ -211,7 +261,13 @@ $('enviar').onclick = async () => {
   const b = $('enviar');
   b.disabled = true; b.textContent = 'Enviando…'; $('aviso').textContent = '';
   try {
-    if (!(await guardar()).ok) throw new Error('rechazado');
+    const r = await guardar();
+    if (r.error === 'cerrada') {
+      b.textContent = 'Votación cerrada';
+      $('aviso').textContent = 'Llegaste tarde: la votación ya cerró.';
+      return;
+    }
+    if (!r.ok) throw new Error('rechazado');
     $('estado2').textContent = '';
     mostrar('gracias'); fanfarria(); confeti();
   } catch {

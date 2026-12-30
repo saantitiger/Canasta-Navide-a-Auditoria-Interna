@@ -1,11 +1,13 @@
 'use strict';
-/* Pega aquí la dirección de la aplicación web de Google (termina en /exec).
+/* Dirección del proyecto de Supabase: https://xxxxxxxx.supabase.co
    Mientras esté vacía, la página funciona en modo de prueba y no cuenta votos. */
-const URL_VOTOS = '';
+const SUPABASE_URL = '';
+/* Clave pública (publishable). Nunca pongas aquí la clave "secret". */
+const SUPABASE_CLAVE = 'sb_publishable_i9nmAtyaU8Et1JSiWtHkwQ_S7YwsDoK';
 
 const PERSONAS_PRUEBA = ['Persona 1', 'Persona 2', 'Persona 3', 'Persona 4', 'Persona 5', 'Persona 6', 'Persona 7', 'Persona 8'];
 
-/* id: no lo cambies cuando ya haya votos. Debe estar también en google/Codigo.gs */
+/* id: no lo cambies cuando ya haya votos. Debe estar también en supabase/crear.sql */
 const NOMINACIONES = [
   { id: 'bano', premio: 'Trono de Oro', titulo: 'Quien más <em>va al baño</em>', frase: 'Su segundo escritorio tiene lavabo.' },
   { id: 'madrugador', premio: 'Gallo de Oro', titulo: 'Quien más <em>madruga</em>', frase: 'Llega cuando el guardia todavía bosteza.' },

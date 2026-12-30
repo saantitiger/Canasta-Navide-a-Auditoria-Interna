@@ -72,10 +72,23 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @keyframes tiembla{from{transform:translate(-3px,1px) rotate(-1.5deg)}to{transform:translate(3px,-1px) rotate(1.5deg)}}
 .ganador{width:100%;animation:sube .5s cubic-bezier(.2,1.4,.4,1)}
 .ganador strong{display:block;font:400 clamp(2.2rem,min(12vw,7svh),3.8rem)/1.02 Crimson,Georgia,serif;overflow-wrap:anywhere}
-.ganador ol{list-style:none;padding:0;margin:14px auto 0;max-width:320px;display:grid;gap:7px;text-align:left}
-.ganador li{position:relative;display:flex;justify-content:space-between;gap:10px;padding:6px 12px;border-radius:7px;background:rgb(255 255 255/.08);overflow:hidden}
-.ganador li::before{content:"";position:absolute;inset:0;width:var(--p);background:rgb(253 181 21/.38)}
-.ganador li span{position:relative}
+.ganador ol,.tablero ol{list-style:none;padding:0;margin:14px auto 0;max-width:320px;display:grid;gap:7px;text-align:left}
+.ganador li,.tablero ol li{position:relative;display:flex;justify-content:space-between;gap:10px;padding:6px 12px;border-radius:7px;background:rgb(255 255 255/.08);overflow:hidden}
+.ganador li::before,.tablero ol li::before{content:"";position:absolute;inset:0;width:var(--p);background:rgb(253 181 21/.38);transition:width .8s cubic-bezier(.3,.9,.4,1)}
+.ganador li span,.tablero ol li span{position:relative}
+#vivo h2{font-size:clamp(1.8rem,min(9vw,5.4svh),3rem);margin-top:clamp(8px,1.8svh,16px)}
+.tablero{list-style:none;padding:0;margin:10px 0 0;width:100%;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:grid;gap:12px 26px}
+.tablero>li{display:grid;grid-template-columns:62px 1fr;gap:10px;align-items:center;text-align:left}
+.tablero svg{display:block;width:100%}
+.tablero .figura{animation:none}
+.tablero h3{font-size:.92rem;font-weight:600;color:var(--amarillo);margin-bottom:4px}
+.tablero ol{margin:0;max-width:none;gap:4px;min-height:60px;align-content:start}
+.tablero ol li{padding:3px 10px;font-size:.92rem}
+@media (min-width:900px){
+  main:has(#vivo:not([hidden])){max-width:1240px}
+  .tablero{grid-template-columns:repeat(3,1fr);align-content:space-evenly}
+  .tablero>li{grid-template-columns:84px 1fr}
+}
 .confeti{position:fixed;left:50%;top:45%;width:9px;height:14px;pointer-events:none;z-index:3}
 @media (max-height:590px){.trofeo svg{height:92px}.frase{font-size:.92rem}.nombres button{min-height:44px;padding:5px 8px}.lista button{min-height:30px;font-size:.88rem}.principal{padding:13px 24px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
